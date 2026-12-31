@@ -1,0 +1,11 @@
+{
+  "name": "mongol-cc-web-player",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone web video player & PWA with live AI Mongolian subtitles",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "start": "npx --yes serve . -l 4173"
+  }
+}

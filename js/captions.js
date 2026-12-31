@@ -93,6 +93,25 @@ function parseLines(text, offset = 0) {
   return cues;
 }
 
+function parseTranscript(text, offset = 0) {
+  const lines = text.replace(/\r\n?/g, '\n').split('\n').map(l => l.trim()).filter(Boolean);
+  const tsRe = /^(?:\d{1,2}:)?\d{1,2}:\d{2}$/;
+  const raw = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (!tsRe.test(lines[i])) continue;
+    const start = clock(lines[i]);
+    if (!Number.isFinite(start)) continue;
+    const body = [];
+    while (i + 1 < lines.length && !tsRe.test(lines[i + 1])) body.push(lines[++i]);
+    if (body.length) raw.push({ start, text: body.join(' ') });
+  }
+  return raw.map((item, idx) => {
+    const next = raw[idx + 1];
+    const end = next && next.start > item.start ? next.start : item.start + 4;
+    return { start: item.start + offset, end: end + offset, text: item.text };
+  });
+}
+
 function parseJson(text, offset = 0) {
   let obj;
   try { obj = JSON.parse(text); } catch { return []; }
@@ -196,7 +215,9 @@ export function parseSubtitles(text, { offset = 0 } = {}) {
   const off = Number.isFinite(offset) ? offset : 0;
   if (/^[{[]/.test(trimmed)) return normalizeCues(parseJson(trimmed, off));
   if (trimmed[0] === '<') return normalizeCues(parseXml(trimmed, off));
-  return normalizeCues(parseLines(trimmed, off));
+  const timed = normalizeCues(parseLines(trimmed, off));
+  if (timed.length) return timed;
+  return normalizeCues(parseTranscript(trimmed, off));
 }
 
 export function cueContext(cues, index) {

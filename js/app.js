@@ -29,6 +29,8 @@ At the end of the day, consistent habits always beat motivation.`;
 const auth = createAuthClient();
 const state = {
   sourceType: 'none', // 'none' | 'local' | 'url' | 'youtube'
+  ytVideoId: '',
+  ytTracks: [],
   mediaObjectUrl: '',
   ytPlayer: null,
   ytReady: false,
@@ -140,6 +142,10 @@ function clearYt() {
     try { state.ytPlayer.destroy(); } catch {}
   }
   state.ytPlayer = null;
+  state.ytVideoId = '';
+  state.ytTracks = [];
+  $('yt-track-select').hidden = true;
+  $('yt-track-select').replaceChildren();
   $('yt-mount').innerHTML = '';
   $('yt-mount').hidden = true;
 }
@@ -157,6 +163,57 @@ function loadLocalVideo(file) {
   $('empty-state').hidden = true;
   if (!$('input-topic').value) {
     $('input-topic').value = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 80);
+  }
+  if (!state.cues.length) {
+    $('status-text').textContent = 'Видео нээгдлээ — SRT/VTT хадмал оруулна уу';
+  }
+}
+
+function renderYtTracks(tracks, selectedLang) {
+  const sel = $('yt-track-select');
+  sel.replaceChildren();
+  if (!Array.isArray(tracks) || tracks.length <= 1) {
+    sel.hidden = true;
+    return;
+  }
+  for (const t of tracks) {
+    const opt = document.createElement('option');
+    opt.value = t.languageCode;
+    opt.textContent = t.name || t.languageCode;
+    if (t.languageCode === selectedLang) opt.selected = true;
+    sel.appendChild(opt);
+  }
+  sel.hidden = false;
+}
+
+async function fetchYouTubeCaptions(videoId, lang = '') {
+  if (!videoId) return;
+  $('status-text').textContent = 'YouTube хадмал хайж байна…';
+  showAlert('');
+  try {
+    const q = new URLSearchParams({ v: videoId });
+    if (lang) q.set('lang', lang);
+    const res = await fetch(`./api/youtube-captions?${q.toString()}`, {
+      signal: AbortSignal.timeout(15000)
+    });
+    const ct = res.headers.get('content-type') || '';
+    const data = ct.includes('application/json') ? await res.json().catch(() => null) : null;
+    if (!res.ok || !data?.ok || !data?.raw) {
+      if (data?.title && !$('input-topic').value) $('input-topic').value = data.title.slice(0, 80);
+      $('status-text').textContent = 'Хадмал автоматаар олдсонгүй — оруулах эсвэл наана уу';
+      showAlert(data?.message || 'Энэ видеоноос хадмал автоматаар татаж чадсангүй. «Хадмал оруулах» эсвэл «Хадмал наах» товчоор SRT/VTT/YouTube transcript оруулна уу.');
+      return;
+    }
+    if (state.ytVideoId !== videoId) return; // user switched video meanwhile
+    if (data.title) $('input-topic').value = data.title.slice(0, 80);
+    state.ytTracks = Array.isArray(data.tracks) ? data.tracks : [];
+    renderYtTracks(state.ytTracks, data.languageCode);
+    loadSubtitleText(data.raw, `YouTube · ${data.trackName || data.languageCode || 'CC'}`);
+    $('status-text').textContent = `YouTube хадмал бэлэн (${state.cues.length} мөр)`;
+  } catch {
+    if (state.ytVideoId !== videoId) return;
+    $('status-text').textContent = 'Хадмал автоматаар олдсонгүй — оруулах эсвэл наана уу';
+    showAlert('YouTube хадмал автоматаар татаж чадсангүй. «Хадмал оруулах» эсвэл «Хадмал наах» товчоор SRT/VTT/YouTube transcript оруулна уу.');
   }
 }
 
@@ -184,11 +241,22 @@ async function loadYouTubeVideo(videoId) {
   v.hidden = true;
   clearYt();
   state.sourceType = 'youtube';
+  state.ytVideoId = videoId;
+  state.cues = [];
+  state.translations.clear();
+  $('track-meta').textContent = 'YouTube хадмал шалгаж байна…';
+  $('btn-translate').disabled = true;
+  $('btn-export-srt').disabled = true;
+  $('btn-export-vtt').disabled = true;
+  renderCueList();
+  updateProgress();
+  renderOverlay();
   $('empty-state').hidden = true;
   $('yt-mount').hidden = false;
   const host = document.createElement('div');
   host.id = 'yt-player-inner';
   $('yt-mount').appendChild(host);
+  const captionPromise = fetchYouTubeCaptions(videoId);
   await loadYouTubeApi();
   state.ytPlayer = new globalThis.YT.Player('yt-player-inner', {
     videoId,
@@ -200,6 +268,7 @@ async function loadYouTubeVideo(videoId) {
       }
     }
   });
+  await captionPromise;
 }
 
 async function loadUrlSource(raw) {
@@ -220,6 +289,9 @@ async function loadUrlSource(raw) {
     state.sourceType = 'url';
     $('empty-state').hidden = true;
     $('url-bar').hidden = true;
+    if (!state.cues.length) {
+      $('status-text').textContent = 'Видео нээгдлээ — SRT/VTT хадмал оруулна уу';
+    }
     return;
   }
   showAlert('YouTube холбоос эсвэл http(s) видео URL оруулна уу.');
@@ -568,6 +640,29 @@ $('btn-open-video').onclick = () => $('input-video').click();
 $('btn-empty-video').onclick = () => $('input-video').click();
 $('btn-open-sub').onclick = () => $('input-sub').click();
 $('btn-empty-sub').onclick = () => $('input-sub').click();
+$('btn-paste-sub').onclick = () => { $('paste-msg').textContent = ''; $('modal-paste-sub').hidden = false; $('textarea-paste-sub').focus(); };
+$('btn-empty-paste').onclick = () => $('btn-paste-sub').click();
+$('btn-close-paste').onclick = () => { $('modal-paste-sub').hidden = true; };
+$('modal-paste-sub').onclick = e => { if (e.target === $('modal-paste-sub')) $('modal-paste-sub').hidden = true; };
+$('btn-apply-paste').onclick = () => {
+  const raw = $('textarea-paste-sub').value;
+  if (!raw.trim()) {
+    $('paste-msg').textContent = 'Хадмалын текстээ наана уу.';
+    return;
+  }
+  const cues = parseSubtitles(raw);
+  if (!cues.length) {
+    $('paste-msg').textContent = 'Хугацаатай хадмал (SRT/VTT/0:00 transcript) олдсонгүй.';
+    return;
+  }
+  loadSubtitleText(raw, 'Наасан хадмал');
+  $('modal-paste-sub').hidden = true;
+  $('textarea-paste-sub').value = '';
+  $('paste-msg').textContent = '';
+};
+$('yt-track-select').onchange = e => {
+  if (state.ytVideoId) fetchYouTubeCaptions(state.ytVideoId, e.target.value);
+};
 $('btn-open-url').onclick = () => { $('url-bar').hidden = !$('url-bar').hidden; if (!$('url-bar').hidden) $('input-url').focus(); };
 $('btn-empty-yt').onclick = () => { $('url-bar').hidden = false; $('input-url').focus(); };
 $('btn-close-url').onclick = () => { $('url-bar').hidden = true; };

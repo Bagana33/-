@@ -1,0 +1,18 @@
+export const MCC_THEME = {
+  bg: '#08101a',
+  surface: '#0f1927',
+  surface2: '#142235',
+  border: '#20344b',
+  borderStrong: '#2f4968',
+  text: '#eef5fc',
+  muted: '#849bb3',
+  accent: '#63e2d8',
+  accentStrong: '#19a3a0',
+  blue: '#2185c5',
+  warn: '#ffd782',
+  warnBg: 'rgba(255, 215, 130, 0.14)',
+  danger: '#ff9c8f',
+  dangerBg: 'rgba(255, 156, 143, 0.12)',
+  success: '#69e7a8',
+  overlayBg: 'rgba(7, 12, 20, 0.84)',
+} as const;

@@ -1,56 +1,29 @@
-# Welcome to your Expo app 👋
+# Mongol CC Mobile (iOS & Android — Expo SDK 58)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Chrome extension-ийн **бүх видеонд realtime орчуулга хийх** онцлогийг Android болон iPhone дээр бүрэн авчирсан бие даасан мобайл апп.
 
-## Get started
+## Үндсэн боломжууд
+- **Хөтөч (Realtime WebView):** YouTube, TED, Khan Academy, Vimeo болон бусад **дурын HTML5 видео сайтыг** апп дотроо нээхэд:
+  - YouTube хадмалыг **хэрэглэгчийн утасны өөрийн IP-аар** шууд татна (`YOUTUBE_SERVER_RESTRICTED` алдаа гарахгүй).
+  - Бусад сайтын `<video><track>` хадмалыг автоматаар барьж авна.
+  - Тухайн сайтын тоглуулагчийн DOM дээр гарч буй амьд хадмалыг ч realtime орчуулах нөөц горимтой.
+  - Монгол хадмалыг видеоны дээр шууд (бүтэн дэлгэц дээр ч) харуулна.
+- **Тоглуулагч (`expo-video`):** Локал видео (`MP4/MKV/WebM`) эсвэл шууд URL + `SRT / VTT / TTML / JSON3 / YouTube transcript` наах/сонгох, мөр дээр дарж шилжих, `.srt` / `.vtt` export хийж хуваалцах.
+- **Бүртгэл & Төлбөр:** Одоогийн **Supabase `smart-handler`** API-тай шууд холбогдоно (6 оронтой имэйл OTP, `expo-secure-store` 14 хоногийн session, 2 төхөөрөмж / Lease Lock «Энд үргэлжлүүлэх», 72ц + 90м туршилт, 1/3 сарын багц, Referral `+7/+7`).
 
-1. Install dependencies
-
+## Утсан дээр шууд турших (Expo Go)
+1. Android / iPhone дээр **Expo Go** апп суулгана.
+2. Компьютер дээрээ:
    ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
+   cd "c:\Users\PC\Documents\code project\mongol-cc-mobile"
    npx expo start
    ```
+3. Гарч ирэх QR кодыг утасныхаа камераар (iPhone) эсвэл Expo Go-оор (Android) уншуулахад шууд асна.
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
+## Store / APK гаргах (дараагийн алхам)
 ```bash
-npm run reset-project
+npx eas-cli@latest login
+npx eas-cli@latest init
+npx eas-cli@latest build --platform android
+npx eas-cli@latest build --platform ios
 ```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.

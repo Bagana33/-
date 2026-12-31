@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b121c">
+  <title>Mongol CC Player — Монгол хадмалтай видео тоглуулагч</title>
+  <link rel="icon" type="image/png" href="icons/48.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <img src="icons/48.png" alt="Mongol CC" class="brand-logo" width="36" height="36">
+      <div>
+        <div class="brand-title">Mongol CC <span class="brand-pill">Player</span></div>
+        <div class="brand-sub">Ухаалаг монгол хадмалтай вэб тоглуулагч</div>
+      </div>
+    </div>
+
+    <div class="source-bar">
+      <button id="btn-open-video" class="btn ghost" type="button">Видео / дуу</button>
+      <button id="btn-open-sub" class="btn ghost" type="button">Хадмал оруулах</button>
+      <button id="btn-open-url" class="btn ghost" type="button">YouTube / URL</button>
+      <input id="input-video" type="file" accept="video/*,audio/*,.mkv,.m4a,.webm,.mov,.mp4" hidden>
+      <input id="input-sub" type="file" accept=".srt,.vtt,.ttml,.dfxp,.xml,.json" hidden>
+    </div>
+
+    <div class="account-actions">
+      <button id="btn-shortcuts" class="icon-btn" type="button" title="Товчлолууд" aria-label="Товчлолууд">?</button>
+      <button id="btn-account" class="btn accent" type="button">Нэвтрэх</button>
+    </div>
+  </header>
+
+  <div id="lease-banner" class="lease-banner" hidden>
+    <span id="lease-banner-text">Өөр төхөөрөмж дээр идэвхтэй байна.</span>
+    <button id="btn-takeover" class="btn primary sm" type="button">Энд үргэлжлүүлэх</button>
+  </div>
+
+  <main class="workspace">
+    <section class="player-column">
+      <div id="stage" class="stage">
+        <video id="video" playsinline controls></video>
+        <div id="yt-mount" class="yt-mount" hidden></div>
+
+        <div id="empty-state" class="empty-state">
+          <img src="icons/128.png" alt="" width="64" height="64" class="empty-logo">
+          <h2>Видео болон хадмалаа энд чирж оруулна уу</h2>
+          <p>Локал видео (<code>MP4</code>, <code>MKV</code>, <code>WebM</code>), <strong>YouTube линк</strong>, эсвэл <code>SRT / VTT / TTML / JSON3</code> хадмалыг шууд нээж монгол орчуулгатайгаар үзнэ.</p>
+          <div class="empty-btns">
+            <button id="btn-empty-video" class="btn primary" type="button">Видео сонгох</button>
+            <button id="btn-empty-yt" class="btn secondary" type="button">YouTube линк нээх</button>
+            <button id="btn-empty-sub" class="btn secondary" type="button">Хадмал оруулах</button>
+          </div>
+          <div class="empty-hint">Анх удаа? <button id="btn-load-demo" class="link-btn" type="button">Жишээ хадмал ачаалж турших</button></div>
+        </div>
+
+        <div id="drop-overlay" class="drop-overlay" hidden>
+          <span>Видео эсвэл хадмалын файлаа энд тавина уу</span>
+        </div>
+
+        <div id="sub-overlay" class="sub-overlay" aria-live="polite">
+          <div id="sub-mn" class="sub-mn" hidden></div>
+          <div id="sub-orig" class="sub-orig" hidden></div>
+        </div>
+      </div>
+
+      <div class="url-bar" id="url-bar" hidden>
+        <input id="input-url" type="url" placeholder="https://www.youtube.com/watch?v=... эсвэл шууд .mp4/.webm холбоос" aria-label="Видео холбоос">
+        <button id="btn-load-url" class="btn primary sm" type="button">Нээх</button>
+        <button id="btn-close-url" class="btn ghost sm" type="button">Хаах</button>
+      </div>
+
+      <div class="control-strip">
+        <div class="control-left">
+          <button id="btn-translate" class="btn primary" type="button" disabled>Монгол руу орчуулах</button>
+          <button id="btn-stop" class="btn danger" type="button" hidden>Зогсоох</button>
+          <span id="status-text" class="status-text">Хадмал хүлээж байна</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+          <span id="progress-label" class="progress-label">0 / 0</span>
+        </div>
+      </div>
+
+      <div class="prefs-card">
+        <label class="toggle"><input id="chk-captions" type="checkbox" checked> Хадмал харуулах</label>
+        <label class="toggle"><input id="chk-bilingual" type="checkbox"> Эх хадмалтай хамт</label>
+        <label class="num-field">Үсэг <input id="num-font" type="number" min="16" max="52" step="2" value="28"></label>
+        <label class="num-field">Өндөр % <input id="num-pos" type="number" min="4" max="35" step="1" value="9"></label>
+        <label class="num-field">Зөрүү ±с <input id="num-offset" type="number" min="-120" max="120" step="0.5" value="0"></label>
+        <div class="export-group">
+          <button id="btn-export-srt" class="btn secondary sm" type="button" disabled>SRT татах</button>
+          <button id="btn-export-vtt" class="btn secondary sm" type="button" disabled>VTT татах</button>
+          <button id="btn-fullscreen" class="btn ghost sm" type="button" title="Бүтэн дэлгэц (F)">⛶</button>
+        </div>
+      </div>
+
+      <div id="alert-box" class="alert-box" role="alert" hidden></div>
+    </section>
+
+    <aside class="transcript-column">
+      <div class="transcript-head">
+        <div>
+          <h3>Хадмалын жагсаалт</h3>
+          <span id="track-meta" class="muted">Файл оруулаагүй байна</span>
+        </div>
+        <input id="input-topic" type="text" class="topic-input" placeholder="Сэдэв (жишээ: Tech Review)" aria-label="Видеоны сэдэв">
+      </div>
+      <div class="search-row">
+        <input id="input-search" type="search" placeholder="Хадмалаас хайх…" aria-label="Хадмалаас хайх">
+        <label class="mini-check"><input id="chk-autoscroll" type="checkbox" checked> Дагах</label>
+      </div>
+      <div id="cue-list" class="cue-list">
+        <div class="cue-empty">Хадмал оруулсны дараа бүх мөр энд гарна. Дурын мөр дээр дарж тухайн хугацаа руу шилжих, орчуулгыг шууд засах боломжтой.</div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Auth / Account / Payment / Referral Modal -->
+  <div id="modal-account" class="modal-backdrop" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modal-title">Mongol CC бүртгэл</h2>
+        <button id="btn-close-account" class="icon-btn" type="button" aria-label="Хаах">✕</button>
+      </div>
+
+      <div id="auth-view">
+        <div class="trial-banner">Шинэ хэрэглэгч бүрд <strong>72 цаг + 90 минутын</strong> үнэгүй туршилт дагалдана.</div>
+        <div id="otp-step-email">
+          <label class="field-label" for="auth-email">Имэйл хаяг</label>
+          <div class="field-row">
+            <input id="auth-email" type="email" placeholder="name@gmail.com" autocomplete="email">
+            <button id="btn-send-otp" class="btn primary sm" type="button">Код авах</button>
+          </div>
+          <p class="muted sm-note">Нууц үг шаардлагагүй. 6 оронтой код имэйлээр илгээнэ.</p>
+        </div>
+        <div id="otp-step-code" hidden>
+          <label class="field-label" for="auth-code">6 оронтой нэвтрэх код</label>
+          <div class="field-row">
+            <input id="auth-code" type="text" inputmode="numeric" maxlength="6" placeholder="123456">
+            <button id="btn-verify-otp" class="btn primary sm" type="button">Нэвтрэх</button>
+          </div>
+          <div class="otp-links">
+            <button id="btn-resend-otp" class="link-btn" type="button">Дахин код авах</button>
+            <button id="btn-change-email" class="link-btn" type="button">Имэйл солих</button>
+          </div>
+        </div>
+        <p id="auth-msg" class="note-msg"></p>
+      </div>
+
+      <div id="profile-view" hidden>
+        <div class="profile-card">
+          <div>
+            <div id="prof-email" class="prof-email"></div>
+            <div id="prof-quota" class="muted"></div>
+          </div>
+          <button id="btn-logout" class="btn ghost sm" type="button">Гарах</button>
+        </div>
+
+        <div class="plan-grid" id="plan-grid"></div>
+
+        <div class="step-card">
+          <div class="step-title"><span class="step-num">1</span> <span id="pay-step-title">Данс руу 24,900₮ шилжүүлэх</span></div>
+          <div id="pay-banks" class="bank-list"></div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-title"><span class="step-num">2</span> Гүйлгээний утга дээр кодоо бичих</div>
+          <div class="code-row">
+            <code id="prof-code">EXT-XXXXXX</code>
+            <button id="btn-copy-code" class="btn secondary sm" type="button">Хуулах</button>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-title"><span class="step-num">3</span> Баталгаажуулах</div>
+          <button id="btn-check-payment" class="btn primary" type="button">Төлбөр шалгах</button>
+          <p id="pay-msg" class="muted sm-note">Шилжүүлснээс хойш 1–2 минутын дараа автоматаар идэвхжинэ.</p>
+        </div>
+
+        <div class="step-card ref-card">
+          <div class="step-title">🎁 Найзаа уриад +7 хоног үнэгүй</div>
+          <p class="muted sm-note">Найз чинь эхний төлбөрөө хийвэл хоёуланд нь +7 хоног нэмэгдэнэ.</p>
+          <div id="ref-input-row" class="field-row">
+            <input id="input-ref" type="text" placeholder="Найзын код (EXT-XXXXXX)">
+            <button id="btn-apply-ref" class="btn accent sm" type="button">Ашиглах</button>
+          </div>
+          <p id="ref-msg" class="muted sm-note"></p>
+        </div>
+
+        <a id="link-support" class="support-link" href="https://t.me/mongolcc_support" target="_blank" rel="noopener noreferrer">Утга буруу бичсэн үү? Холбогдох ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div id="modal-shortcuts" class="modal-backdrop" hidden>
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h2>Товчлолууд</h2>
+        <button id="btn-close-shortcuts" class="icon-btn" type="button" aria-label="Хаах">✕</button>
+      </div>
+      <div class="shortcuts-list">
+        <div><kbd>Space</kbd><span>Тоглуулах / түр зогсоох</span></div>
+        <div><kbd>←</kbd> / <kbd>→</kbd><span>5 секунд ухраах / урагшлуулах</span></div>
+        <div><kbd>C</kbd><span>Хадмал асаах / унтраах</span></div>
+        <div><kbd>B</kbd><span>Эх хадмал хамт харуулах</span></div>
+        <div><kbd>[</kbd> / <kbd>]</kbd><span>Хадмалын зөрүү ±0.5 сек</span></div>
+        <div><kbd>F</kbd><span>Бүтэн дэлгэц</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

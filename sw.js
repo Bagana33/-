@@ -1,6 +1,6 @@
 // Service Worker for Mongol CC Web Player (app-shell cache only).
 // Never intercepts or caches Supabase API calls, YouTube embeds, or local media blobs.
-const CACHE_NAME = 'mongol-cc-web-v1';
+const CACHE_NAME = 'mongol-cc-web-v2';
 const APP_SHELL = [
   './',
   './index.html',

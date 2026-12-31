@@ -22,6 +22,7 @@
     <div class="source-bar">
       <button id="btn-open-video" class="btn ghost" type="button">Видео / дуу</button>
       <button id="btn-open-sub" class="btn ghost" type="button">Хадмал оруулах</button>
+      <button id="btn-paste-sub" class="btn ghost" type="button">Хадмал наах</button>
       <button id="btn-open-url" class="btn ghost" type="button">YouTube / URL</button>
       <input id="input-video" type="file" accept="video/*,audio/*,.mkv,.m4a,.webm,.mov,.mp4" hidden>
       <input id="input-sub" type="file" accept=".srt,.vtt,.ttml,.dfxp,.xml,.json" hidden>
@@ -47,11 +48,12 @@
         <div id="empty-state" class="empty-state">
           <img src="icons/128.png" alt="" width="64" height="64" class="empty-logo">
           <h2>Видео болон хадмалаа энд чирж оруулна уу</h2>
-          <p>Локал видео (<code>MP4</code>, <code>MKV</code>, <code>WebM</code>), <strong>YouTube линк</strong>, эсвэл <code>SRT / VTT / TTML / JSON3</code> хадмалыг шууд нээж монгол орчуулгатайгаар үзнэ.</p>
+          <p><strong>YouTube линк</strong> нээхэд хадмалыг автоматаар татахыг оролдоно. Локал видео (<code>MP4</code>, <code>MKV</code>, <code>WebM</code>) болон <code>SRT / VTT / TTML / JSON3</code> хадмалыг мөн шууд оруулж болно.</p>
           <div class="empty-btns">
             <button id="btn-empty-video" class="btn primary" type="button">Видео сонгох</button>
             <button id="btn-empty-yt" class="btn secondary" type="button">YouTube линк нээх</button>
             <button id="btn-empty-sub" class="btn secondary" type="button">Хадмал оруулах</button>
+            <button id="btn-empty-paste" class="btn secondary" type="button">Хадмал наах</button>
           </div>
           <div class="empty-hint">Анх удаа? <button id="btn-load-demo" class="link-btn" type="button">Жишээ хадмал ачаалж турших</button></div>
         </div>
@@ -76,7 +78,7 @@
         <div class="control-left">
           <button id="btn-translate" class="btn primary" type="button" disabled>Монгол руу орчуулах</button>
           <button id="btn-stop" class="btn danger" type="button" hidden>Зогсоох</button>
-          <span id="status-text" class="status-text">Хадмал хүлээж байна</span>
+          <span id="status-text" class="status-text">Видео эсвэл хадмал оруулна уу</span>
         </div>
         <div class="progress-wrap">
           <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
@@ -110,6 +112,7 @@
       </div>
       <div class="search-row">
         <input id="input-search" type="search" placeholder="Хадмалаас хайх…" aria-label="Хадмалаас хайх">
+        <select id="yt-track-select" class="yt-track-select" aria-label="YouTube хадмалын хэл" hidden></select>
         <label class="mini-check"><input id="chk-autoscroll" type="checkbox" checked> Дагах</label>
       </div>
       <div id="cue-list" class="cue-list">
@@ -191,6 +194,22 @@
         </div>
 
         <a id="link-support" class="support-link" href="https://t.me/mongolcc_support" target="_blank" rel="noopener noreferrer">Утга буруу бичсэн үү? Холбогдох ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste Subtitle Modal -->
+  <div id="modal-paste-sub" class="modal-backdrop" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Хадмал наах</h2>
+        <button id="btn-close-paste" class="icon-btn" type="button" aria-label="Хаах">✕</button>
+      </div>
+      <p class="muted sm-note" style="margin:0 0 8px;"><code>SRT</code>, <code>VTT</code>, <code>JSON3</code>, <code>TTML</code> эсвэл YouTube-ийн хуулсан transcript (<code>0:00</code> + текст) шууд нааж болно.</p>
+      <textarea id="textarea-paste-sub" class="paste-textarea" rows="10" placeholder="0:00&#10;Do you know your entire life can change tonight?&#10;0:04&#10;And all it takes is one simple habit."></textarea>
+      <div class="paste-actions">
+        <span id="paste-msg" class="note-msg" style="margin:0;"></span>
+        <button id="btn-apply-paste" class="btn primary sm" type="button">Оруулах</button>
       </div>
     </div>
   </div>

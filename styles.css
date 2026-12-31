@@ -347,6 +347,33 @@ kbd {
   background: var(--bg); border: 1px solid #2e4663; color: var(--accent);
 }
 
+.yt-track-select {
+  max-width: 145px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid #2b425e;
+  border-radius: 8px;
+  padding: 5px 8px;
+  font: 600 12px/1 inherit;
+}
+.paste-textarea {
+  width: 100%;
+  resize: vertical;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid #2b425e;
+  border-radius: 10px;
+  padding: 10px;
+  font: 13px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.paste-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+
 @media (max-width: 980px) {
   .workspace { grid-template-columns: 1fr; }
   .transcript-column { max-height: 440px; }

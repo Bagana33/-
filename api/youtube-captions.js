@@ -74,8 +74,17 @@ export default async function handler(req, res) {
     }
 
     const player = await playerRes.json();
+    const playStatus = player?.playabilityStatus?.status || '';
     const tracks = player?.captions?.playerCaptionsTracklistRenderer?.captionTracks || [];
     if (!tracks.length) {
+      if (playStatus && playStatus !== 'OK') {
+        return res.status(422).json({
+          ok: false,
+          code: 'YOUTUBE_SERVER_RESTRICTED',
+          title: player?.videoDetails?.title || '',
+          message: 'YouTube нь вэб серверээс хадмал шууд татахыг хязгаарлаж байна. «Хадмал оруулах» (SRT/VTT), «Хадмал наах» (YouTube transcript), эсвэл Mongol CC Chrome extension ашиглана уу.'
+        });
+      }
       return res.status(404).json({
         ok: false,
         code: 'NO_CAPTIONS',
